@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -181,7 +183,9 @@ SITE_URL = "http://127.0.0.1:8000"
 # SITE_URL = "https://theaterroyal.bg"
 
 #============================================================================ Payments - STRYPE =========================================
-STRIPE_PUBLIC_KEY  = "pk_test_51Rs1PcHxVIVCLhMaO0anCW9tQwAXHLNuKrhhFGmo2PjJYs0FXGRXpvWp0EKDGuZaVGI5O8VUErTN8B8cs78xDRbB00mCzBVbVi"
-STRIPE_SECRET_KEY  = "sk_test_51Rs1PcHxVIVCLhMassXNAtSAJU31IoLur99NcmWoRiFxjsEGst6aozSP1KxF84BlSJhx9tvOXiSYZNH7FTf8hImC00rcGjflBF"
+import os
+STRIPE_SECRET_KEY = os.getenv('STRIPE_SECRET_KEY')
+STRIPE_PUBLIC_KEY = os.getenv('STRIPE_PUBLIC_KEY')
+
 
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
