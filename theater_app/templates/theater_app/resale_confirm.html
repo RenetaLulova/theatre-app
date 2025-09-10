@@ -1,0 +1,13 @@
+{% extends "theater_app/base.html" %}
+{% block content %}
+  <h1>Потвърждение за покупка</h1>
+  <p>Ще закупите билет за <strong>{{ listing.ticket.session.show.title }}</strong>
+     на {{ listing.ticket.session.date|date:"d.m.Y" }} в {{ listing.ticket.session.time|time:"H:i" }},
+     място {{ listing.ticket.seat.row }}{{ listing.ticket.seat.number }} за
+     {{ listing.ticket.price }} €.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn-buy">Потвърди покупка</button>
+    <a href="{% url 'my_tickets' %}" class="btn-alt">Откажи</a>
+  </form>
+{% endblock %}

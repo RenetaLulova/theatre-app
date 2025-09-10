@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Успешно плащане – {{ session.show.title }}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <div class="container" style="padding: 40px 20px; text-align: center;">
+    <h1>Плащането е успешно!</h1>
+    <p>Благодарим ви за покупката.</p>
+    <h2>Детайли за вашите билети:</h2>
+    <ul style="list-style: none; padding: 0;">
+      {% for seat_label in seats %}
+        <li style="margin: 5px 0; font-size: 1.1em;">
+          <strong>Място:</strong> {{ seat_label }}
+        </li>
+      {% endfor %}
+    </ul>
+    <p>Спектакъл: <strong>{{ session.show.title }}</strong></p>
+    <p>Дата: <strong>{{ session.date|date:"d.m.Y" }}</strong>,&nbsp;Час: <strong>{{ session.time|time:"H:i" }}</strong></p>
+    <a href="{% url 'home' %}" class="btn btn-primary" style="margin-top: 20px;">Върни се на началната страница</a>
+  </div>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

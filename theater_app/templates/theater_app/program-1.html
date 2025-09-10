@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Програма {{ month_name }} {{ year }}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0">
+    <h2 style="display:flex; align-items:center; gap:20px;">
+      Програма {{ month_name }} {{ year }}
+      <a href="{% url 'program' prev_year prev_month %}">&lt;</a>
+      <a href="{% url 'program' next_year next_month %}">&gt;</a>
+    </h2>
+
+    <table class="session-table" style="width:100%; border-collapse:collapse; margin-top:20px;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Дата</th>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Час</th>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Представление</th>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Зала</th>
+          <th style="padding:8px; border-bottom:2px solid #ccc;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sess in sessions %}
+          <tr>
+            <td style="padding:8px; border-bottom:1px solid #eee;">
+              {{ sess.date|date:"d/m" }}
+            </td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">
+              {{ sess.time|time:"H:i" }}
+            </td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">
+              <a href="{% url 'show_detail' sess.show.pk %}">
+                {{ sess.show.title }}
+              </a>
+            </td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">
+              {{ sess.show.hall.name }}
+            </td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">
+              {% if sess.start_datetime >= now %}
+                <a class="btn" href="{% url 'book_session' sess.pk %}">Купи билет</a>
+              {% else %}
+                <a class="btn.disabled" aria-disabled="true">Изминало</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" style="padding:8px;">Няма сеанси за този месец.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

@@ -1,0 +1,215 @@
+{
+  "hall_name": "Sample Hall",
+  "seats": [
+    {
+      "seat_id": 1,
+      "row": "A",
+      "number": 1,
+      "x": 50,
+      "y": 50
+    },
+    {
+      "seat_id": 2,
+      "row": "A",
+      "number": 2,
+      "x": 100,
+      "y": 50
+    },
+    {
+      "seat_id": 3,
+      "row": "A",
+      "number": 3,
+      "x": 150,
+      "y": 50
+    },
+    {
+      "seat_id": 4,
+      "row": "A",
+      "number": 4,
+      "x": 200,
+      "y": 50
+    },
+    {
+      "seat_id": 5,
+      "row": "A",
+      "number": 5,
+      "x": 250,
+      "y": 50
+    },
+    {
+      "seat_id": 6,
+      "row": "A",
+      "number": 6,
+      "x": 300,
+      "y": 50
+    },
+    {
+      "seat_id": 7,
+      "row": "B",
+      "number": 1,
+      "x": 50,
+      "y": 100
+    },
+    {
+      "seat_id": 8,
+      "row": "B",
+      "number": 2,
+      "x": 100,
+      "y": 100
+    },
+    {
+      "seat_id": 9,
+      "row": "B",
+      "number": 3,
+      "x": 150,
+      "y": 100
+    },
+    {
+      "seat_id": 10,
+      "row": "B",
+      "number": 4,
+      "x": 200,
+      "y": 100
+    },
+    {
+      "seat_id": 11,
+      "row": "B",
+      "number": 5,
+      "x": 250,
+      "y": 100
+    },
+    {
+      "seat_id": 12,
+      "row": "B",
+      "number": 6,
+      "x": 300,
+      "y": 100
+    },
+    {
+      "seat_id": 13,
+      "row": "C",
+      "number": 1,
+      "x": 50,
+      "y": 150
+    },
+    {
+      "seat_id": 14,
+      "row": "C",
+      "number": 2,
+      "x": 100,
+      "y": 150
+    },
+    {
+      "seat_id": 15,
+      "row": "C",
+      "number": 3,
+      "x": 150,
+      "y": 150
+    },
+    {
+      "seat_id": 16,
+      "row": "C",
+      "number": 4,
+      "x": 200,
+      "y": 150
+    },
+    {
+      "seat_id": 17,
+      "row": "C",
+      "number": 5,
+      "x": 250,
+      "y": 150
+    },
+    {
+      "seat_id": 18,
+      "row": "C",
+      "number": 6,
+      "x": 300,
+      "y": 150
+    },
+    {
+      "seat_id": 19,
+      "row": "D",
+      "number": 1,
+      "x": 50,
+      "y": 200
+    },
+    {
+      "seat_id": 20,
+      "row": "D",
+      "number": 2,
+      "x": 100,
+      "y": 200
+    },
+    {
+      "seat_id": 21,
+      "row": "D",
+      "number": 3,
+      "x": 150,
+      "y": 200
+    },
+    {
+      "seat_id": 22,
+      "row": "D",
+      "number": 4,
+      "x": 200,
+      "y": 200
+    },
+    {
+      "seat_id": 23,
+      "row": "D",
+      "number": 5,
+      "x": 250,
+      "y": 200
+    },
+    {
+      "seat_id": 24,
+      "row": "D",
+      "number": 6,
+      "x": 300,
+      "y": 200
+    },
+    {
+      "seat_id": 25,
+      "row": "E",
+      "number": 1,
+      "x": 50,
+      "y": 250
+    },
+    {
+      "seat_id": 26,
+      "row": "E",
+      "number": 2,
+      "x": 100,
+      "y": 250
+    },
+    {
+      "seat_id": 27,
+      "row": "E",
+      "number": 3,
+      "x": 150,
+      "y": 250
+    },
+    {
+      "seat_id": 28,
+      "row": "E",
+      "number": 4,
+      "x": 200,
+      "y": 250
+    },
+    {
+      "seat_id": 29,
+      "row": "E",
+      "number": 5,
+      "x": 250,
+      "y": 250
+    },
+    {
+      "seat_id": 30,
+      "row": "E",
+      "number": 6,
+      "x": 300,
+      "y": 250
+    }
+  ]
+}

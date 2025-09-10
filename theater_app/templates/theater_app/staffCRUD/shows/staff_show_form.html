@@ -1,0 +1,275 @@
+{% comment %} 
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>{% if view.object %}Редакция на представление{% else %}Ново представление{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  {{ form.media }}
+  <script src="{% url 'admin:jsi18n' %}"></script>
+
+  <style>
+    :root{
+  --bg:#ffffff; /* бял фон */
+  --card:#f9f9f9; /* по-светъл цвят за картите */
+  --line:#ddd;
+  --text:#000; /* черен текст за контраст */
+  --muted:#555;
+  --brand:#a5142b;
+  --brand-2:#d23a53;
+  --field:#ffffff; /* полета също бели */
+}
+    body{ background:var(--bg); color:var(--text); }
+    .wrap{ max-width:1100px; margin:24px auto 64px; padding:0 16px; }
+    .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 6px 24px rgba(193, 142, 142, 0.9); padding:24px; }
+    h1{ margin:6px 0 16px; font-size:28px; font-weight:700; letter-spacing:.2px; }
+    .sub{ color:var(--muted); margin-bottom:18px; }
+
+    .grid{ display:grid; grid-template-columns:1.2fr .8fr; gap:24px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns:1fr; } }
+
+    .field{ margin-bottom:14px; }
+    .label{ display:block; font-weight:600; margin-bottom:6px; }
+
+    /* Стилизиране без add_class: по id/тип */
+    input[type="text"], select, textarea,
+    #id_title, #id_hall, #id_description {
+      width:100%; background:var(--field); color:var(--text);
+      border:1px solid var(--line); border-radius:10px; padding:10px 12px; outline:none;
+    }
+    textarea, #id_description{ min-height:170px; resize:vertical; }
+
+    /* Django FilteredSelectMultiple (тагове) */
+    .selector{ background:transparent; border:0; }
+    .selector select{
+      width:100%; height:280px; background:#0e1220; color:var(--text);
+      border:1px solid var(--line); border-radius:10px; padding:8px;
+    }
+    .selector .selector-chooser{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+    .selector-chooseall, .selector-clearall, .selector-add, .selector-remove{
+      background:var(--brand); color:#fff; border:0; border-radius:8px; padding:6px 10px; cursor:pointer;
+    }
+
+    .help{ color:var(--muted); font-size:13px; margin-top:6px; }
+    .errors{ background:#3a1b22; border:1px solid #6c2230; color:#ffd7dd; padding:12px 14px; border-radius:12px; margin-bottom:16px; }
+    .errorlist{ margin:0; padding-left:18px; }
+
+    .actions{ display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:12px; border:1px solid transparent; font-weight:600; cursor:pointer; text-decoration:none; }
+    .btn-primary{ background:var(--brand); color:#fff; }
+    .btn-primary:hover{ background:var(--brand-2); }
+    .btn-ghost{ background:transparent; color:#fff; border-color:var(--line); }
+    .btn-ghost:hover{ border-color:#4b5770; }
+
+    .poster-preview{ margin-top:8px; border-radius:12px; border:1px solid var(--line); max-height:260px; }
+  </style>
+</head>
+<body>
+  {% include 'theater_app/header.html' %}
+
+  <main class="wrap">
+    <div class="card">
+      <h1>{% if view.object %}Редакция на представление{% else %}Ново представление{% endif %}</h1>
+      <div class="sub">Попълни данните и запази промените.</div>
+
+      {% if form.non_field_errors %}
+        <div class="errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="grid">
+          <!-- Лява колона -->
+          <div>
+            <div class="field">
+              <label class="label" for="{{ form.title.id_for_label }}">Заглавие</label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="errors">{{ form.title.errors }}</div>{% endif %}
+            </div>
+
+            <div class="field">
+              <label class="label" for="{{ form.hall.id_for_label }}">Зала</label>
+              {{ form.hall }}
+              {% if form.hall.errors %}<div class="errors">{{ form.hall.errors }}</div>{% endif %}
+            </div>
+
+            <div class="field">
+              <label class="label" for="{{ form.poster.id_for_label }}">Постер</label>
+              {{ form.poster }}
+              {% if view.object and view.object.poster %}
+                <img class="poster-preview" src="{{ view.object.poster.url }}" alt="{{ view.object.title }}">
+              {% endif %}
+              {% if form.poster.errors %}<div class="errors">{{ form.poster.errors }}</div>{% endif %}
+              <div class="help">PNG/JPG, ~3MB е достатъчно.</div>
+            </div>
+          </div>
+
+          <!-- Дясна колона -->
+          <div>
+            <div class="field">
+              <label class="label" for="{{ form.description.id_for_label }}">Описание</label>
+              {{ form.description }}
+              {% if form.description.errors %}<div class="errors">{{ form.description.errors }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Тагове -->
+        <div class="field">
+          <label class="label" for="{{ form.tags.id_for_label }}">Тагове</label>
+          {{ form.tags }}
+          {% if form.tags.errors %}<div class="errors">{{ form.tags.errors }}</div>{% endif %}
+          <div class="help">Добави тематични тагове за по‑лесно филтриране.</div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Запази</button>
+          <a href="{% url 'staff_show_list' %}" class="btn btn-ghost">Назад към списъка</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  {% include 'theater_app/footer.html' %}
+</body>
+</html> {% endcomment %}
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>{% if view.object %}Редакция на представление{% else %}Ново представление{% endif %}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  {{ form.media }}
+  <script src="{% url 'admin:jsi18n' %}"></script>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --card:#f9f9f9;
+      --line:#ddd;
+      --text:#000;
+      --muted:#555;
+      --brand:#a5142b;
+      --brand-2:#d23a53;
+      --field:#ffffff;
+    }
+    body{ background:var(--bg); color:var(--text); }
+    .wrap{ max-width:1100px; margin:24px auto 64px; padding:0 16px; }
+    .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 4px 12px rgba(0,0,0,0.05); padding:24px; }
+    h1{ margin:6px 0 16px; font-size:28px; font-weight:700; letter-spacing:.2px; }
+    .sub{ color:var(--muted); margin-bottom:18px; }
+
+    .grid{ display:grid; grid-template-columns:1.2fr .8fr; gap:24px; }
+    @media (max-width: 900px){ .grid{ grid-template-columns:1fr; } }
+
+    .field{ margin-bottom:14px; }
+    .label{ display:block; font-weight:600; margin-bottom:6px; }
+
+    /* Полета */
+    input[type="text"], select, textarea,
+    #id_title, #id_hall, #id_description {
+      width:100%; background:var(--field); color:var(--text);
+      border:1px solid var(--line); border-radius:10px; padding:10px 12px; outline:none;
+    }
+    textarea, #id_description{ min-height:170px; resize:vertical; }
+
+    /* Django FilteredSelectMultiple (тагове) */
+    .selector{ background:transparent; border:0; }
+    .selector select{
+      width:100%; height:280px; background:var(--field); color:var(--text);
+      border:1px solid var(--line); border-radius:10px; padding:8px;
+    }
+    .selector .selector-chooser{ display:flex; flex-direction:column; gap:8px; align-items:center; }
+    .selector-chooseall, .selector-clearall, .selector-add, .selector-remove{
+      background:var(--brand); color:#fff; border:0; border-radius:8px; padding:6px 10px; cursor:pointer;
+    }
+
+    .help{ color:var(--muted); font-size:13px; margin-top:6px; }
+    .errors{ background:#ffeaea; border:1px solid #ffbcbc; color:#b1232b; padding:12px 14px; border-radius:12px; margin-bottom:16px; }
+    .errorlist{ margin:0; padding-left:18px; }
+
+    .actions{ display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:12px; border:1px solid transparent; font-weight:600; cursor:pointer; text-decoration:none; }
+    .btn-primary{ background:var(--brand); color:#fff; }
+    .btn-primary:hover{ background:var(--brand-2); }
+    .btn-ghost{ background:transparent; color:var(--text); border-color:var(--line); }
+    .btn-ghost:hover{ border-color:#bbb; }
+
+    .poster-preview{ margin-top:8px; border-radius:12px; border:1px solid var(--line); max-height:260px; }
+  </style>
+</head>
+<body>
+  {% include 'theater_app/header.html' %}
+
+  <main class="wrap">
+    <div class="card">
+      <h1>{% if view.object %}Редакция на представление{% else %}Ново представление{% endif %}</h1>
+      <div class="sub">Попълни данните и запази промените.</div>
+
+      {% if form.non_field_errors %}
+        <div class="errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="grid">
+          <!-- Лява колона -->
+          <div>
+            <div class="field">
+              <label class="label" for="{{ form.title.id_for_label }}">Заглавие</label>
+              {{ form.title }}
+              {% if form.title.errors %}<div class="errors">{{ form.title.errors }}</div>{% endif %}
+            </div>
+
+            <div class="field">
+              <label class="label" for="{{ form.hall.id_for_label }}">Зала</label>
+              {{ form.hall }}
+              {% if form.hall.errors %}<div class="errors">{{ form.hall.errors }}</div>{% endif %}
+            </div>
+
+            <div class="field">
+              <label class="label" for="{{ form.poster.id_for_label }}">Постер</label>
+              {{ form.poster }}
+              {% if view.object and view.object.poster %}
+                <img class="poster-preview" src="{{ view.object.poster.url }}" alt="{{ view.object.title }}">
+              {% endif %}
+              {% if form.poster.errors %}<div class="errors">{{ form.poster.errors }}</div>{% endif %}
+              <div class="help">PNG/JPG, ~3MB е достатъчно.</div>
+            </div>
+          </div>
+
+          <!-- Дясна колона -->
+          <div>
+            <div class="field">
+              <label class="label" for="{{ form.description.id_for_label }}">Описание</label>
+              {{ form.description }}
+              {% if form.description.errors %}<div class="errors">{{ form.description.errors }}</div>{% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Тагове -->
+        <div class="field">
+          <label class="label" for="{{ form.tags.id_for_label }}">Тагове</label>
+          {{ form.tags }}
+          {% if form.tags.errors %}<div class="errors">{{ form.tags.errors }}</div>{% endif %}
+          <div class="help">Добави тематични тагове за по-лесно филтриране.</div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Запази</button>
+          <a href="{% url 'staff_show_list' %}" class="btn btn-ghost">Назад към списъка</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  {% include 'theater_app/footer.html' %}
+
+</body>
+</html>

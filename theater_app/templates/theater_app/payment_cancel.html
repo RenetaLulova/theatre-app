@@ -1,0 +1,24 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Плащането е отменено</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <div class="container" style="padding: 40px 20px; text-align: center;">
+    <h1>Плащането е отменено</h1>
+    <p>Не завършихте процеса по плащане.</p>
+    <p>Вашите места не са резервирани и няма извършено плащане.</p>
+    <p>Можете да опитате отново по всяко време.</p>
+    
+    <a href="{% url 'program' %}" class="btn btn-primary" style="margin-top: 20px;">Обратно към програмата</a>
+  </div>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

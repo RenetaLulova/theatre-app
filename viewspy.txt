@@ -1,0 +1,83 @@
+
+#from django.shortcuts import render
+#from django.http import HttpResponse
+
+#def theater_app(request):
+#    return HttpResponse("Hello theater! You will do it girl!")
+
+
+from django.http import HttpResponse
+from django.template import loader
+
+from django.views.generic import ListView, DetailView
+from .models import Show, Seat, Ticket
+
+
+from django.views import View
+from django.shortcuts import redirect, get_object_or_404
+from django.urls import reverse
+
+
+# from django.views.generic import DetailView
+# from .models import Show, Ticket
+
+
+def theater_app(request):
+  template = loader.get_template('myFirst.html')
+  return HttpResponse(template.render())
+
+class ShowListView(ListView):
+    model = Show
+    template_name = 'theater_app/show_list.html'
+    context_object_name = 'shows'
+    ordering = ['show_date', 'show_time']
+
+class ShowDetailView(DetailView):
+    model = Show
+    template_name = 'theater_app/show_detail.html'
+    context_object_name = 'show'
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        layout = self.object.hall.layout_json
+
+        # Вместо tuple от row/number – взимаме само seat_id
+        occupied_ids = Ticket.objects.filter(show=self.object) \
+                                     .values_list('seat_id', flat=True)
+
+        ctx['layout'] = layout
+        ctx['occupied_seat_ids'] = set(occupied_ids)
+        return ctx
+    
+ 
+
+class BookTicketsView(View):
+    def post(self, request, pk):
+        show = get_object_or_404(Show, pk=pk)
+        seat_ids = request.POST.get('seat_ids', '')
+        for sid in seat_ids.split(','):
+            if not sid:
+                continue
+            seat = get_object_or_404(Seat, pk=int(sid))
+            # Създаваме билет само ако още не е заето
+            if not Ticket.objects.filter(show=show, seat=seat).exists():
+                Ticket.objects.create(
+                    show=show,
+                    user=request.user,
+                    seat=seat,
+                    # Ако имаш поле base_price в Show – сложи show.base_price,
+                    # иначе остави някаква фиктивна стойност:
+                    price=getattr(show, 'base_price', 0)
+                )
+        return redirect(reverse('show_detail', args=[pk]))
+
+
+#from django.shortcuts import render
+
+#def home(request):
+    #return render(request, 'theater_app/home.html', {
+        #'message': 'Това е началната страница на театъра.'
+    #})
+
+
+	

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ show.title }} – Детайл</title>
+  <style>
+    .seat {
+      width: 30px; height: 30px;
+      margin: 4px;
+      border: 1px solid #333;
+      display: inline-block;
+      text-align: center;
+      line-height: 30px;
+      font-size: 0.8rem;
+    }
+    .occupied { background: #f66; }
+    .free     { background: #6f6; cursor: pointer; }
+    #seating { max-width: 400px; }
+  </style>
+</head>
+<body>
+  <h1>{{ show.title }}</h1>
+  <!-- <p>{{ show.show_date }} в {{ show.show_time }} – Зала: {{ show.hall.name }}</p>   <!--  Няма вече show_date / show_time Важно !!!!!!!!!!!!!!!!!!!!!!!!        -->
+  <p>
+    {% if show.sessions.all %}
+      <strong>Сеанси:</strong>
+      {% for sess in show.sessions.all %}
+        {{ sess.date }} в {{ sess.time }}{% if not forloop.last %}, {% endif %}
+      {% endfor %}
+    {% endif %}
+    – Зала: {{ show.hall.name }}
+  </p>
+
+  <form method="post" action="{% url 'show_book' show.pk %}">
+  {% csrf_token %}
+
+    <div id="seating">
+    {% for seat in layout.seats %}
+      {% if seat.seat_id in occupied_seat_ids %}
+        <div class="seat occupied">{{ seat.row }}{{ seat.number }}</div>
+      {% else %}
+        <div class="seat free" data-seat-id="{{ seat.seat_id }}">
+          {{ seat.row }}{{ seat.number }}
+        </div>
+      {% endif %}
+
+      {# нов ред на всеки 6 места #}
+      {% if forloop.counter0|add:1|divisibleby:6 %}
+        <br/>
+      {% endif %}
+    {% endfor %}
+    </div>
+
+ <input type="hidden" name="seat_ids" id="seat-ids-input" value="" />
+  <button type="submit">Купи избраните места</button>
+</form>
+
+
+  <!-- По желание: JavaScript за селектиране и резервация -->
+  <script>
+  const form = document.querySelector('form');
+  const input = document.getElementById('seat-ids-input');
+  form.addEventListener('submit', e => {
+    // Събираме всички избрани места
+    const selected = Array.from(document.querySelectorAll('.seat.selected'))
+      .map(el => el.getAttribute('data-seat-id'));
+    input.value = selected.join(',');
+  });
+
+  document.querySelectorAll('.free').forEach(el => {
+    el.addEventListener('click', () => {
+      el.classList.toggle('selected');
+    });
+  });
+</script>
+
+</body>
+</html>

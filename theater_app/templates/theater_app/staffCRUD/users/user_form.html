@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>
+    {% if form.instance.pk %}Редактиране на потребител{% else %}Нов потребител{% endif %}
+  </title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <style>
+    label { display:block; margin-top:15px; font-weight:600; }
+    input { width:100%; padding:8px; margin-top:5px; border:1px solid #ccc; border-radius:4px; }
+    select { width:100%; padding:8px; margin-top:5px; border:1px solid #ccc; border-radius:4px; }
+    .errorlist { color:#b1232b; list-style:none; padding-left:0; margin:5px 0 0; }
+  </style>
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0;">
+    <h1>
+      {% if form.instance.pk %}Редактиране на потребител{% else %}Нов потребител{% endif %}
+    </h1>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      {% for field in form %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+        {{ field }}
+        {% if field.errors %}
+          <ul class="errorlist">
+            {% for err in field.errors %}<li>{{ err }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+      {% endfor %}
+
+      <button type="submit" class="btn" style="margin-top:20px;">Запази</button>
+      <a href="{% url 'user_list' %}" class="btn" style="margin-left:10px;">Откажи</a>
+    </form>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

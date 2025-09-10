@@ -1,0 +1,83 @@
+
+
+.session-info {
+  /* За да поеме цялото свободно място до бутона */
+  flex: 1;
+  /* Може да добавите малко margin-right, ако искате разстояние до бутона */
+  margin-right: 16px;
+}
+/* контейнерът за всички сесии – прави колона с gap между редовете */
+.session-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;             /* разстояние между редовете */
+}
+
+/* всеки ред: две колони, текста и бутона */
+.session-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+
+/* ===================================================================   Допълнително за програмата  */
+.session-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;      /* Важна част – принуждава равномерно разпределяне */
+}
+
+.session-table th,
+.session-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #e2e2e2;
+  text-align: left;
+  white-space: nowrap;      /* Спира пречупването на датата и часа */
+  overflow: hidden;
+  text-overflow: ellipsis;  /* Ако заглавието е прекалено дълго, го скъсява */
+}
+
+/* Задаваме процентни ширини за всяка колона */
+.session-table th:nth-child(1),
+.session-table td:nth-child(1) { width: 12%; }  /* Дата */
+.session-table th:nth-child(2),
+.session-table td:nth-child(2) { width: 12%; }  /* Час */
+.session-table th:nth-child(3),
+.session-table td:nth-child(3) { width: 48%; }  /* Представление */
+.session-table th:nth-child(4),
+.session-table td:nth-child(4) { width: 18%; }  /* Зала */
+.session-table th:nth-child(5),
+.session-table td:nth-child(5) {
+  width: 10%;              /* Бутон */
+  text-align: center;      /* Центрираме бутона */
+}
+
+/* За малки екрани: позволяваме хоризонтално скролване */
+.table-responsive {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+
+/* ----- Override за подравняване на хедърите ----- */
+.session-table thead th {
+  text-align: left !important;
+}
+
+/* Центрираме само заглавието на последната колона */
+.session-table thead th:last-child {
+  text-align: center !important;
+}
+
+/* ----- Override за подравняване на клетките ----- */
+.session-table tbody td {
+  text-align: left;
+}
+
+/* Центрираме съдържанието на последната колона */
+.session-table tbody td:last-child {
+  text-align: center;
+}

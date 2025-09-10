@@ -1,0 +1,290 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Резервация – {{ session.show.title }}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/seat_map.css' %}">
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- ако искаш, можеш да добавиш малко стилове за блока .session-info в CSS -->
+  <style>
+    .session-info {
+      text-align: center;
+      margin: 20px 0;
+      padding: 10px 20px;
+      background: #f0f0f0;
+      border-radius: 4px;
+    }
+    .session-info span {
+      display: inline-block;
+      margin: 0 10px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <!-- БЛОК С ИНФОРМАЦИЯ ЗА СЕСИЯТА -->
+  <div class="session-info">
+    <span><strong>Спектакъл:</strong> {{ session.show.title }}</span>
+    <span><strong>Дата:</strong> {{ session.date|date:"d.m.Y" }}</span>
+    <span><strong>Час:</strong> {{ session.time|time:"H:i" }}</span>
+    <span><strong>Зала:</strong> {{ session.show.hall.name }}</span>
+    <span><strong>Цена:</strong> {{ session.price }} €.</span>
+  </div>
+
+  <form method="post" id="seat-form" class="booking-container">
+    {% csrf_token %}
+
+    <!-- ЛЯВА КОЛОНА: СЦЕНА + СХЕМА -->
+    <div class="seat-map-wrapper">
+      <div class="stage-label">Сцена</div>
+      <div class="seat-map">
+        {% for row_label, seats in layout.items %}
+          <div class="seat-row">
+            <span class="row-label">{{ row_label }}</span>
+            {% for seat in seats %}
+              {% if seat.id in occupied_seat_ids %}
+                <div class="seat occupied"></div>
+              {% else %}
+                <div class="seat available"
+                     data-seat-id="{{ seat.id }}"
+                     data-seat-label="{{ row_label }}{{ seat.number }}">
+                  {{ seat.number }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ДЯСНА КОЛОНА: СПИСЪК + СУМА + БУТОН -->
+    <div class="summary-panel">
+      <h3>Избрани места</h3>
+      <ul class="selected-list" id="selected-list">
+        <li class="empty">Няма избрани места</li>
+      </ul>
+      
+     <!-- НОВ БЛОК: Ваучери -->
+     <div class="voucher-section">
+       <h4>Ваучери</h4>
+       <ul class="voucher-list" id="voucher-list">
+         {% if vouchers %}
+           {% for v in vouchers %}
+             <li>
+               <label>
+                 <input type="checkbox"
+                        class="voucher-checkbox"
+                        value="{{ v.id }}"
+                        data-value="{{ v.value }}">
+                 Ваучер {{ forloop.counter }} ({{ v.value }} €.)
+               </label>
+             </li>
+           {% endfor %}
+         {% else %}
+           <li class="empty">Няма налични ваучери</li>
+         {% endif %}
+       </ul>
+     </div>
+     <input type="hidden" name="used_vouchers" id="selected-vouchers">
+
+      <div class="total-row">
+        <span>Общо:</span>
+        <span id="total-amount">0 €.</span>
+      </div>
+      <button type="button" id="pay-button" class="btn btn-primary">Плати</button>
+    </div>
+
+    <input type="hidden" name="seats" id="selected-seats">
+  </form>
+
+  {% include "theater_app/footer.html" %}
+
+<script src="https://js.stripe.com/v3/"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log("✅ seat_map JS зареден");
+      const seatPrice = parseFloat("{{ session.price }}");
+      const selected = new Set();
+      const selectedVouchers = new Set();
+      const selectedVoucherIds    = new Set();
+      const selectedVoucherValues = new Set();
+
+      const listEl   = document.getElementById('selected-list');
+      const totalEl  = document.getElementById('total-amount');
+      const vouchersHidden   = document.getElementById('selected-vouchers');
+
+      function updateSummary() {
+        listEl.innerHTML = '';
+        if (selected.size === 0) {
+          listEl.innerHTML = '<li class="empty">Няма избрани места</li>';
+          totalEl.textContent = '0 €.';
+          return;
+        }
+        let total = 0;
+        selected.forEach(item => {
+          const [id, label] = item.split('|');
+          total += seatPrice;
+          const li = document.createElement('li');
+          li.innerHTML = `<span>${label}</span><span>${seatPrice.toFixed(2)} €.</span>`;
+          listEl.appendChild(li);
+        });
+        //totalEl.textContent = total.toFixed(2) + ' €.';
+
+        // 2) Общо за места
+        const seatsTotal = selected.size * seatPrice;
+
+        // 3) Сума на избраните ваучери
+        let vouchersTotal = 0;
+        selectedVoucherValues.forEach(val => vouchersTotal += parseFloat(val));
+
+        // 4) Финална сума (не по-малко от 0)
+        const finalTotal = Math.max(seatsTotal - vouchersTotal, 0);
+
+        // 5) Актуализираме „Общо“ и скритото поле за ваучери
+        totalEl.textContent = finalTotal.toFixed(2) + ' €.';
+        vouchersHidden.value = Array.from(selectedVoucherIds).join(',');
+      }
+
+      document.querySelectorAll('.seat.available').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.seatId;
+          const label = el.dataset.seatLabel;
+          const key = `${id}|${label}`;
+          if (selected.has(key)) {
+            selected.delete(key);
+            el.classList.remove('selected');
+          } else {
+            selected.add(key);
+            el.classList.add('selected');
+          }
+          updateSummary();
+        });
+      });
+
+     // обработка на чекбоксовете за ваучери
+     // ЛИМИТ: максимум 1 ваучер
+    const cbEls = Array.from(document.querySelectorAll('.voucher-checkbox'));
+
+    cbEls.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const checked = cbEls.filter(c => c.checked);
+
+        if (checked.length > 1) {
+          // не позволяваме втори
+          cb.checked = false;
+          alert('Може да използвате само 1 ваучер за тази покупка.');
+          return;
+        }
+
+        // ако има избран 1 – заключваме останалите; иначе ги отключваме
+        if (checked.length === 1) cbEls.forEach(c => { if (!c.checked) c.disabled = true; });
+        else cbEls.forEach(c => c.disabled = false);
+
+        // поддържаме сетовете с ID и стойности
+        const id  = parseInt(cb.value,10);
+        const val = parseFloat(cb.dataset.value);
+        if (cb.checked) {
+          selectedVoucherIds.add(id);
+          selectedVoucherValues.add(val);
+        } else {
+          selectedVoucherIds.delete(id);
+          selectedVoucherValues.delete(val);
+        }
+
+        updateSummary();
+      });
+    });
+
+
+      // при submit – вадим само ID-тата на местата
+      document.getElementById('seat-form').addEventListener('submit', () => {
+        const ids = Array.from(selected).map(item => item.split('|')[0]);
+        document.getElementById('selected-seats').value = ids.join(',');
+      });
+    
+
+    
+      // ========================        Payents                =================
+      // Инициализираме Stripe с твоя публичен ключ
+      const stripe = Stripe("{{ STRIPE_PUBLIC_KEY }}");
+      const payBtn = document.getElementById('pay-button');
+      payBtn.addEventListener('click', async e => {
+            e.preventDefault();
+
+            // 1) Вземаме id-тата от selected Set
+            const seats = Array.from(selected).map(item => item.split('|')[0]);
+            if (!seats.length) {
+              alert("Моля, изберете поне едно място.");
+              return;
+            }
+
+            // 2) CSRF helper
+            function getCookie(name) {
+              const m = document.cookie.match('(^|;)\\s*'+name+'\\s*=\\s*([^;]+)');
+              return m ? m.pop() : '';
+            }
+            const csrftoken = getCookie('csrftoken');
+
+            // 3) Предварителна проверка + създаване на Checkout Session
+             const resp = await fetch("{% url 'create_checkout_session' session.pk %}", {
+              method: 'POST',
+              headers: {
+               'X-CSRFToken': csrftoken,
+               'Content-Type': 'application/json',
+             },
+             // подаваме и избраните ваучери
+             body: JSON.stringify({
+               seats,
+               voucher_ids: Array.from(selectedVoucherIds)
+             })
+            });
+
+            if (resp.status === 400) {
+              const data = await resp.json();
+              if (data.error === 'occupied') {
+                // маркираме и подаваме кои са вече заети
+                const occ = data.occupied.map(getSeatLabel).join(', ');
+                alert("Следните места вече са заети: " + occ + "\nМоля, коригирайте избора си и опитайте пак.");
+                return;
+              }
+              alert("Грешка при проверка на наличността. Моля опитайте отново.");
+              return;
+            }
+
+            // 4) Няма конфликти → прехвърляме към Stripe
+            const { id } = await resp.json();
+            const { error } = await stripe.redirectToCheckout({ sessionId: id });
+            if (error) alert(error.message);
+          });
+
+          // helper: от id намираме label като row+number
+          function getSeatLabel(id) {
+            const el = document.querySelector(`.seat[data-seat-id="${id}"]`);
+            return el ? el.dataset.seatLabel : id;
+          }
+
+    }); // end DOMContentLoaded
+  </script>
+
+    {% if messages %}
+      <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          {% for msg in messages %}
+            Swal.fire({
+              icon: '{% if "error" in msg.tags %}error{% elif "success" in msg.tags %}success{% else %}info{% endif %}',
+              title: '{{ msg|escapejs }}',
+              timer: 2500,
+              showConfirmButton: false
+            });
+          {% endfor %}
+        });
+      </script>
+   {% endif %}
+</body>
+</html>

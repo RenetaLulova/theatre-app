@@ -1,0 +1,172 @@
+/* Reset and base */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Georgia', serif; color:#333; line-height:1.6; }
+.container { width:90%; max-width:1200px; margin:0 auto; }
+
+/* Header */
+.site-header { background:#fff; padding:10px 0; border-bottom:1px solid #ddd; position:sticky; top:0; z-index:100; }
+.header-container { display:flex; align-items:center; justify-content:space-between; }
+.logo  {
+  display: flex;
+  align-items: center;
+  gap: 10px;  /* малко разстояние между картинката и заглавието */
+}
+
+.logo img {
+  display: block;     /* цялата картинка заема само нужното пространство */
+  height: 100px;       /* примерно – нагласи височината, за да се вписва */
+  width: auto;
+}
+
+h1 {margin: 0; font-size:24px; } .logo p { margin: 0; font-size:24 px; color:#666; }
+.site-nav ul { list-style:none; display:flex; gap:20px; }
+.site-nav a { text-decoration:none; color:#333; font-weight:600; }
+.login a { text-decoration:none; color:#333; }
+
+.card-link {
+  text-decoration: none;
+  color: inherit;
+}
+.card-link .card {
+  cursor: pointer;
+}
+
+
+/* Hero */
+.hero { position:relative; height:70vh; background:url('/static/theater_app/images/odisey-back.jpg') center/cover no-repeat; display:flex; align-items:center; justify-content:center; }
+.hero-overlay { position:absolute; inset:0; background:rgba(0,0,0,0.4); }
+.hero-content { position:relative; text-align:center; color:#fff; }
+.hero-content h2 { font-size:48px; margin-bottom:10px; }
+.hero-content p { font-size:20px; margin-bottom:20px; }
+.btn { display:inline-block; padding:10px 20px; background:#b1232b; color:#fff; text-decoration:none; border-radius:4px; }
+/* Hover ефект само за активните бутони */
+.btn:not(.disabled):hover {background-color: #b71c1c;}
+.btn-alt { background:transparent; border:2px solid #b1232b; }
+/* Стил за неактивен (disabled) бутон */
+.btn.disabled {
+  background-color: #6c757d; /* сиво */
+  color: #e9ecef;
+  cursor: not-allowed;
+  pointer-events: none;      /* напълно неинтерактивен */
+  opacity: 0.7;
+}
+
+/* Productions */
+.productions { padding:60px 0; text-align:center; }
+.productions h2 { font-size:36px; margin-bottom:10px; }
+.productions p { font-size:18px; margin-bottom:40px; color:#555; }
+.cards { display:grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap:20px; }
+.card { background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
+.card img { width:100%; display:block; }
+.card-content { padding:15px; text-align:left; }
+.card-content h3 { margin-bottom:10px; font-size:22px; }
+.card-content p { font-size:14px; color:#666; margin-bottom:10px; }
+.card-content .date-range { font-weight:600; color:#333; }
+
+/* Legacy Section */
+.legacy { background:#800000; color:#fff; padding:60px 0; }
+.legacy-container { display:flex; flex-wrap:wrap; align-items:center; gap:20px; }
+.legacy-text { flex:1; min-width:300px; }
+.legacy-text h2 { font-size:32px; margin-bottom:20px; }
+.legacy-text p { font-size:16px; margin-bottom:20px; max-width:500px; }
+.legacy-images { display:flex; flex-wrap:wrap; gap:10px; flex:1; min-width:300px; }
+.legacy-images img { width:calc(50% - 5px); border-radius:8px; object-fit:cover; }
+
+/* Footer */
+.site-footer { background:#f8f8f8; color:#333; }
+.footer-container { display: flex; flex-wrap:wrap; gap:20px; padding:40px 0; }
+.footer-col { flex:1; min-width:200px; }
+.footer-col h3, .footer-col h4 { margin-bottom:10px; }
+.footer-col ul { list-style:none; }
+.footer-col ul li { margin-bottom:8px; }
+.footer-col a { text-decoration:none; color:#333; }
+.footer-bottom { text-align:center; padding:20px 0; border-top:1px solid #ddd; font-size:14px; color:#666; }
+
+.link-button {  
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+
+.messages { list-style: none; padding: 0; margin: 10px 0; }
+.messages li { padding: 10px; border-radius: 4px; margin-bottom: 5px; }
+.messages li.success { background: #d4edda; color: #155724; }
+.messages li.error   { background: #f8d7da; color: #721c24; }
+
+.login {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.login .welcome {
+  font-weight: 600;
+  /* евентуално цвят или размер, ако искаш */
+}
+
+
+/* =============================== за програмата - навигацията */
+.program-header {
+  /* Ограничаваме ширината като на .ticket-section */
+  max-width: 900px;
+  /* Центрираме контейнера */
+  margin: 0 auto 2rem;
+  /* Дадено хоризонтално падинг, за да не залепва наде/подоле */
+  padding: 0 30px;
+  /* Центрираме съдържанието */
+  text-align: center;
+}
+
+/* Ако искаш стрелките да стоят на същия ред до заглавието */
+.program-header span,
+.program-header nav {
+  display: inline-block;
+  vertical-align: middle;
+}
+.program-nav {
+  margin-left: 1rem; /* малко разстояние между текста и стрелките */
+}
+
+/* -------------------------------   за staff_show_list       --------------------------- */
+/* --- Staff shows list polish --- */
+.page-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.page-head .muted { margin-top:4px; }
+
+.card-block { background:#fff; border-radius:12px; box-shadow:0 8px 24px rgba(0,0,0,.06); padding:16px; }
+.table-responsive { width:100%; overflow:auto; }
+
+.table.admin-table { width:100%; border-collapse:separate; border-spacing:0; }
+.table.admin-table thead th {
+  text-align:left; font-weight:700; padding:12px 14px; border-bottom:2px solid #ececec; white-space:nowrap;
+}
+.table.admin-table tbody td {
+  padding:12px 14px; border-bottom:1px solid #f1f1f1; vertical-align:middle;
+}
+.table.admin-table tbody tr:hover { background:#faf7f7; }
+
+.poster-cell img { width:64px; height:86px; object-fit:cover; border-radius:6px; box-shadow:0 2px 10px rgba(0,0,0,.08); }
+
+.title { font-weight:700; }
+.sub.muted, .muted { color:#777; font-size:.9rem; }
+
+.chip {
+  display:inline-block; background:#f4e9ea; color:#7b1d23; border:1px solid #e6cfd2;
+  padding:4px 8px; border-radius:999px; font-size:.85rem; margin:2px 6px 2px 0;
+}
+
+.text-right { text-align:right; }
+.actions .btn-sm { padding:8px 12px; font-size:.9rem; border-radius:8px; }
+.btn-danger { background:#b1232b; color:#fff; }
+.btn-danger:hover { filter:brightness(0.95); }
+
+/* малки екрани */
+@media (max-width: 720px) {
+  .page-head { flex-direction:column; align-items:flex-start; }
+  .poster-cell img { width:48px; height:64px; }
+}
+
+

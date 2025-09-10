@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Административно меню</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <style>
+    .dashboard { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+      gap: 20px; 
+      margin-top: 30px; 
+    }
+    .dashboard .btn {
+      padding: 20px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+  </style>
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0;">
+    <h1>Добре дошъл(а), {{ request.user.first_name }}!</h1>
+    <div class="dashboard">
+      <a href="{% url 'hall_list' %}" class="btn">Редактиране на зали</a>
+      <a href="{% url 'staff_show_list' %}" class="btn">Редактиране на представления</a>
+      <a href="{% url 'session_list' %}" class="btn">Редактиране на сесии</a>
+      <a href="{% url 'tag_list' %}" class="btn">Редактиране на тагове</a>
+      {% comment %} user_list {% endcomment %}
+      <a href="{% url 'user_list' %}" class="btn">Редактиране на потребители</a>
+    </div>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

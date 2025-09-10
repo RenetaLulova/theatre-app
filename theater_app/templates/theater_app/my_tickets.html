@@ -1,0 +1,148 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Моите билети</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'theater_app/css/ticket.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="my-tickets-page">
+    <h1>Моите билети</h1>
+
+    <!-- 1. Предстоящи посещения -->
+    <section class="ticket-section">
+      <h2>Предстоящи посещения</h2>
+      {% if upcoming %}
+      <table class="ticket-table">
+        <thead>
+          <tr class="ticket-row">
+            <th>Дата</th><th>Час</th><th>Представление</th>
+            <th>Зала</th><th>Място</th><th>Цена</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for t in upcoming %}
+          <tr class="ticket-row">
+            <td>{{ t.session.date|date:"d.m.Y" }}</td>
+            <td>{{ t.session.time|time:"H:i" }}</td>
+            <td>
+              <a href="{% url 'show_detail' t.session.show.pk %}" class="show-link">
+                {{ t.session.show.title }}
+              </a>
+            </td>
+            <td>{{ t.session.show.hall.name }}</td>
+            <td>{{ t.seat.row }}{{ t.seat.number }}</td>
+            <td>{{ t.price }} €.</td>
+            <td>            
+              <a href="{% url 'add_to_resell' t.pk %}" class="btn-resell"> Препродай </a>
+            </td>  
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p>Няма предстоящи посещения.</p>
+      {% endif %}
+    </section>
+
+    <!-- 2. Изминали представления -->
+    <section class="ticket-section">
+      <h2>Изминали представления</h2>
+      {% if past %}
+      <table class="ticket-table">
+        <thead>
+          <tr class="ticket-row">
+            <th>Дата</th><th>Час</th><th>Представление</th>
+            <th>Зала</th><th>Място</th><th>Цена</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for t in past %}
+          <tr class="ticket-row">
+            <td>{{ t.session.date|date:"d.m.Y" }}</td>
+            <td>{{ t.session.time|time:"H:i" }}</td>
+            <td>{{ t.session.show.title }}</td>
+            <td>{{ t.session.show.hall.name }}</td>
+            <td>{{ t.seat.row }}{{ t.seat.number }}</td>
+            <td>{{ t.price }} €.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p>Няма изминали представления.</p>
+      {% endif %}
+    </section>
+
+    <!-- 3. Билети за препродажба -->
+    <section class="ticket-section">
+      <h2>Билети за препродажба</h2>
+      {% if resale_open %}
+      <table class="ticket-table">
+        <thead>
+          <tr class="ticket-row">
+            <th>Дата</th><th>Час</th><th>Представление</th>
+            <th>Зала</th><th>Място</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rl in resale_open %}
+          <tr class="ticket-row">
+            <td>{{ rl.ticket.session.date|date:"d.m.Y" }}</td>
+            <td>{{ rl.ticket.session.time|time:"H:i" }}</td>
+            <td>{{ rl.ticket.session.show.title }}</td>
+            <td>{{ rl.ticket.session.show.hall.name }}</td>
+            <td>{{ rl.ticket.seat.row }}{{ rl.ticket.seat.number }}</td>
+            
+            <td>
+              {% comment %} Евентуално статус ? или ще е излишно?  {% endcomment %}
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p>Няма отворени обяви за препродажба.</p>
+      {% endif %}
+    </section>
+
+
+    <!-- 4. Ваучери  -->
+    <section class="ticket-section">
+      <h2>Ваучери (препродадени билети)</h2>
+      {% if vouchers %}
+      <table class="ticket-table">
+        <thead>
+          <tr class="ticket-row">
+            <th>Дата</th><th>Час</th><th>Представление</th><th>Издадено</th><th>Изтича</th><th>Стойност</th>
+            
+          </tr>
+        </thead>
+        <tbody>
+        {% for v in vouchers %}
+          <tr class="ticket-row">
+            <td>{{ v.listing.ticket.session.date|date:"d.m.Y" }}</td>
+            <td>{{ v.listing.ticket.session.time|time:"H:i" }}</td>
+            <td>{{ v.listing.ticket.session.show.title }}</td>
+            <td>{{ v.issued_at|date:"d.m.Y" }}</td>
+            <td>{{ v.expires_at|date:"d.m.Y" }}</td>
+            <td>{{ v.value }} €.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p>Няма налични ваучери.</p>
+      {% endif %}
+    </section>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

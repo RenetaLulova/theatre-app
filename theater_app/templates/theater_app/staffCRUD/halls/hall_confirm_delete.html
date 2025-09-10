@@ -1,0 +1,25 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Изтриване на зала</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0;">
+    <h1>Изтриване на зала</h1>
+    <p>Сигурни ли сте, че искате да изтриете „{{ hall.name }}“?</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn">Потвърди</button>
+      <a href="{% url 'hall_list' %}" class="btn" style="margin-left:10px;">Откажи</a>
+    </form>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

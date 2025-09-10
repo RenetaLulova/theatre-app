@@ -1,0 +1,108 @@
+{% load static %}
+<!DOCTYPE html>
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  </style>
+</head>
+<body>
+  <header class="site-header">
+        <div class="container header-container">
+            <div class="logo">
+              <a href="{% url 'home' %}" class="logo">
+                <img src="{% static 'theater_app/images/logo2-crop.jpg' %}" alt="...">
+                  <h1>Театър Роял</h1></br>
+                  <p>Основан 2002</p>
+              </a>    
+            </div>
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="{% url 'program_current' %}">Програма</a></li>
+                    {% comment %} <li><a href="#">За нас</a></li> {% endcomment %}
+                    <li><a href="{% url 'contacts' %}">Контакти</a></li>
+                     {% if user.is_authenticated %}
+                     <li><a href="{% url 'my_tickets' %}">Моите билети</a></li>
+                     {% endif %}
+                     {% if user.is_staff %}
+                        <a href="{% url 'staff_dashboard' %}" class="btn-admin">Редактиране</a>
+                      {% endif %}
+                </ul>
+            </nav>
+            <div class="login">
+              {% if user.is_authenticated %}
+                <!-- Показваме името (или потребителско име) -->
+                <span class="welcome">
+                Здравейте, {{ user.first_name }} {{ user.last_name }}!</br>
+                </span>
+                {% comment %} Изход с POST {% endcomment %}
+                <form id="auto-logout-form" method="post" action="{% url 'logout' %}" style="display:inline;">
+                  {% csrf_token %}
+                  <button type="submit" class="link-button">Изход</button>
+                </form>
+
+                {% comment %} Ако е мениджър (staff), покажи доп. линкове {% endcomment %}
+                {% if user.is_staff %}
+                 
+                {% endif %}
+
+              {% else %}
+                <a href="{% url 'login' %}">Вход</a>
+              {% endif %}
+            </div>
+        </div>
+    </header>
+    
+  {% if messages %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      {% for msg in messages %}
+        Swal.fire({
+          icon: '{% if "error" in msg.tags %}error{% elif "success" in msg.tags %}success{% else %}info{% endif %}',
+          title: '{{ msg|escapejs }}',
+          timer: 2500,
+          showConfirmButton: false
+        });
+      {% endfor %}
+    });
+  </script>
+{% endif %}
+
+
+{% comment %} 
+  {% if messages %}
+  <div style="max-width:1100px;margin:16px auto;">
+    {% for message in messages %}
+      <div style="padding:10px 12px; border-radius:8px; margin-bottom:8px; background:#eef7ff;">
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+{% endif %} {% endcomment %}
+
+  {% comment %} АВТО ЛОГАУТ {% endcomment %}
+<script>
+  (function () {
+    // 1) Маркираме дали потребителят е логнат (от Django)
+    var isAuth = {{ user.is_authenticated|yesno:"true,false" }};
+    // 2) Флаг в sessionStorage – живее само докато табът/браузърът е отворен.
+    var visited = sessionStorage.getItem('site_visited');
+
+    if (isAuth && !visited) {
+      // Първо отваряне след затваряне на таб/браузър → авто-logout.
+      // Имаме вече форма за logout (POST) в хедъра – просто я пускаме.
+      var form = document.getElementById('auto-logout-form') 
+                 || document.querySelector('form[action$="{% url "logout" %}"]');
+      if (form) { form.submit(); return; }
+      // fallback: redirect към logout по GET (по-безопасно е POST, но това е резервен вариант)
+      window.location.href = "{% url 'logout' %}";
+      return;
+    }
+
+    // 3) Ако не сме логнати или вече има флаг – просто записваме, че табът е стартирал.
+    sessionStorage.setItem('site_visited', '1');
+  })();
+</script>
+
+
+
+</body>
+</html>

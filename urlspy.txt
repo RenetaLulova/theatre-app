@@ -1,0 +1,16 @@
+from django.urls import path
+from . import views
+
+# urlpatterns = [
+#     path('', views.home, name='home'),
+#     path('', views.theater_app, name='theater_app'),
+    
+# ]
+
+urlpatterns = [
+    # Път за списък на всички представления
+    path('', views.ShowListView.as_view(), name='show_list'),
+    # По-късно тук ще добавим и детайлните изгледи:
+    path('shows/<int:pk>/', views.ShowDetailView.as_view(), name='show_detail'),
+     path('shows/<int:pk>/book/', views.BookTicketsView.as_view(), name='show_book'),
+]

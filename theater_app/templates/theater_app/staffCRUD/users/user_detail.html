@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ user_obj.username }} – Профил</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0;">
+    <h1>{{ user_obj.username }}</h1>
+    <p><strong>Име:</strong> {{ user_obj.get_full_name }}</p>
+    <p><strong>Имейл:</strong> {{ user_obj.email }}</p>
+    <p><strong>Активен:</strong> {{ user_obj.is_active|yesno:"Да,Не" }}</p>
+    <p><strong>Персонал:</strong> {{ user_obj.is_staff|yesno:"Да,Не" }}</p>
+
+    <div style="margin-top:30px;">
+      <a href="{% url 'user_edit' user_obj.pk %}" class="btn">Редактирай</a>
+      <a href="{% url 'user_delete' user_obj.pk %}" class="btn">Изтрий</a>
+      <a href="{% url 'user_list' %}" class="btn">Обратно към списъка</a>
+    </div>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

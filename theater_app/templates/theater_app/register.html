@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Регистрация</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <style>
+    /* Допълнително стилизиране само за регистрация */
+    .auth-container { display: flex; gap: 40px; padding: 60px 0; }
+    .auth-info { flex: 1; }
+    .auth-form { flex: 1; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .auth-form h2 { margin-bottom: 20px; }
+    .auth-form label { display: block; margin-top: 15px; font-weight: 600; }
+    .auth-form input { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    .auth-form button { margin-top: 20px; padding: 10px 20px; background: #b1232b; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .errorlist { color: #b1232b; list-style: none; padding-left: 0; margin: 5px 0 0; }
+  </style>
+</head>
+<body>
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% include "theater_app/header.html" %}
+
+  <main class="container">
+    <div class="auth-container">
+      <!-- Ляв панел с инструкции -->
+      <div class="auth-info">
+        <h2>Регистрация</h2>
+        <p>Уважаеми зрители,</p>
+        <p>За да закупите билет е необходима регистрация.</p>
+        <p>След регистрация ще можете да управлявате своите резервации и профил.</p>
+      </div>
+
+      <!-- Десен панел: формата за регистрация -->
+      <div class="auth-form" autocomplete="off">
+        <h2>Създай профил</h2>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {% for field in form %}
+            <label for="{{ field.id_for_label }}">
+              {{ field.label }}{% if field.field.required %}*{% endif %}
+            </label>
+            {{ field }}
+            {{ field.errors }}
+          {% endfor %}
+          <button type="submit">Регистрирай ме</button>
+        </form>
+        <p>Вече имате акаунт? <a href="{% url 'login' %}">Вход</a></p>
+      </div>
+    </div>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

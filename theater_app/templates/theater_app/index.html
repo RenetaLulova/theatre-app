@@ -1,0 +1,141 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Театър Роял</title>
+    <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+    <!--<img src="{% static 'theater_app/images/200-200.jpg' %}" alt="..."> -->
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-container">
+            <div class="logo">
+              <img src="{% static 'theater_app/images/logo2-crop.jpg' %}" alt="...">
+                <h1>Театър Роял</h1></br>
+                <p>Основан 2002</p>
+            </div>
+            <nav class="site-nav">
+                <ul>
+                    <li><a href="{% url 'program_current' %}">Програма</a></li>
+                    {% comment %} <li><a href="{% url 'about' %}">За нас</a></li> {% endcomment %}
+                    <li><a href="{% url 'contacts' %}">Контакти</a></li>
+                    {% if user.is_authenticated %}
+                     <li><a href="{% url 'my_tickets' %}">Моите билети</a></li>
+                     {% endif %}
+                     {% if user.is_staff %}
+                        <a href="{% url 'staff_dashboard' %}" class="btn-admin">Редактиране</a>
+                      {% endif %}
+                </ul>
+            </nav>
+            <div class="login">
+                {% if user.is_authenticated %}
+                <!-- Показваме името (или потребителско име) -->
+                <span class="welcome">
+                Здравейте, {{ user.first_name }} {{ user.last_name }}!
+                </span>
+                {% comment %} Изход с POST {% endcomment %}
+                <form id="auto-logout-form" method="post" action="{% url 'logout' %}" > 
+                  {% csrf_token %}
+                  <button type="submit" class="link-button">Изход</button>
+                </form>
+
+              {% else %}
+                <a href="{% url 'login' %}">Вход</a>
+              {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- ТУК: блок за съобщения -->
+    {% if messages %}
+    <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+
+    {% endif %}
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h2>Потопи се в атмосферата на живото изкуство</h2>
+            <p>Открий новия ни репертоар от необикновени представления</p>
+            <a href="{% url 'program_current' %}" class="btn">Виж програмата за настоящия месец</a>
+        </div>
+    </section>
+    <main>
+        <section class="productions container">
+            <h2>Представления в момента</h2>
+            <p>Елате на театър - хубаво е !</p>
+            
+            <!--  Динамичен начин за показване на Shows-->
+            <div class="cards">
+                {% for show in productions %}
+                    <a href="{% url 'show_detail' show.pk %}" class="card-link">
+                        <div class="card">
+                            {% if show.poster %}
+                                <img src="{{ show.poster.url }}" alt="{{ show.title }}">
+                            {% else %}
+                                <img src="{% static 'theater_app/images/default-show.jpg' %}"
+                                    alt="{{ show.title }}">
+                            {% endif %}
+                            <div class="card-content">
+                                <h3>{{ show.title }}</h3>
+                                <p>{{ show.description|truncatechars:100 }}</p>
+                            </div>
+                        </div>
+                    </a>
+                {% empty %}
+                     <p>Няма активни постановки в момента.</p>
+                {% endfor %}
+            </div>
+
+        </section>
+        <section class="legacy">
+            <div class="container legacy-container">
+                <div class="legacy-text">
+                    <h2>Наследено съвършенство</h2>
+                    <p>В продължение на повече от 130 години Кралският театър е перлата в короната на сценичните изкуства в нашия град. 
+                        Нашето историческо място е било домакин на легендарни изпълнители и 
+                        продължава да представя най-добрите театрални продукции.</p>
+                    <a href="{% url 'about' %}" class="btn btn-alt">Научи повече за нас</a>
+                </div>
+                <div class="legacy-images">
+                    <img src="{% static 'theater_app/images/curtain.jpg' %}" alt="Theater curtain">
+                    <img src="{% static 'theater_app/images/Stage.jpg' %}" alt="Theater stage">
+                    <img src="{% static 'theater_app/images/emptyTheater3.jpg' %}" alt="Empty theater">
+                </div>
+            </div>
+        </section>
+    </main>
+    {% include "theater_app/footer.html" %}
+
+ {% comment %} АВТО ЛОГАУТ {% endcomment %}
+<script>
+  (function () {
+    // 1) Маркираме дали потребителят е логнат (от Django)
+    var isAuth = {{ user.is_authenticated|yesno:"true,false" }};
+    // 2) Флаг в sessionStorage – живее само докато табът/браузърът е отворен.
+    var visited = sessionStorage.getItem('site_visited');
+
+    if (isAuth && !visited) {
+      // Първо отваряне след затваряне на таб/браузър → авто-logout.
+      // Имаме вече форма за logout (POST) в хедъра – просто я пускаме.
+      var form = document.getElementById('auto-logout-form') 
+                 || document.querySelector('form[action$="{% url "logout" %}"]');
+      if (form) { form.submit(); return; }
+      // fallback: redirect към logout по GET (по-безопасно е POST, но това е резервен вариант)
+      window.location.href = "{% url 'logout' %}";
+      return;
+    }
+
+    // 3) Ако не сме логнати или вече има флаг – просто записваме, че табът е стартирал.
+    sessionStorage.setItem('site_visited', '1');
+  })();
+</script>
+
+</body>
+</html>

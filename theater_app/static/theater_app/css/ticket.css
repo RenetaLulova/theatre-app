@@ -1,0 +1,99 @@
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000; /* за да е над всичко останало */
+  background-color: white; /* или какъвто е фонът му */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* 1) цял фон */
+body, .my-tickets-page {
+  background-color:  rgb(114, 1, 1);  /* наситено червено; може и просто 'red' */
+  padding: 40px 0;
+}
+
+.my-tickets-page h1 {
+  text-align: center;
+  color: white;
+  margin: 0 0 30px;   /* маха отстоянието отгоре и дава малко отдолу */
+  font-size: 2.5em;
+}
+
+/* Отместване на съдържанието под фиксирания хедър */
+body {
+  padding-top: 90px; /* коригирай според реалната височина на .site-header */
+} 
+/* 2) бял карт-блок за всяка секция */
+.ticket-section {
+  background-color: white;
+  max-width: 900px;           /* за да не е на цял екран */
+  margin: 20px auto;          /* вертикално разстояние + центриране */
+  padding: 20px 30px;         /* вътрешни отстояния */
+  border-radius: 8px;         /* заоблени ъгли */
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); /* мека сянка */
+}
+
+/* Малко по-голямо разстояние между заглавието и таблицата */
+.ticket-section h2 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+
+
+/* основен стил за таблицата */
+.ticket-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-family: Arial, sans-serif;
+}
+.ticket-table thead th {
+  font-weight: bold;
+  padding: 12px 8px;
+  border-bottom: 2px solid #ddd;
+  text-align: left;
+}
+.ticket-table tbody tr.ticket-row {
+  border-top: 1px solid #eee;
+  transition: background-color 0.2s;
+}
+.ticket-table tbody tr.ticket-row:hover {
+  background-color: #f9f9f9;
+}
+.ticket-table td {
+  padding: 12px 8px;
+  vertical-align: middle;
+}
+
+/* линк към представлението */
+.show-link {
+  text-decoration: none;
+  color: #4a008f; /* тъмно лилаво */
+}
+.show-link.new {
+  color: #0066cc; /* ново представление – синьо */
+}
+.show-link:hover {
+  text-decoration: underline;
+}
+
+
+
+/* бутон “Купи билет” */
+.btn-resell {
+  display: inline-block;
+  background-color: #c00;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 0.9em;
+  font-weight: 600;
+}
+.btn-resell:hover {
+  background-color: #a00;
+}

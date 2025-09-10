@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>За нас</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include 'theater_app/header.html' %}
+
+  <!-- Hero Section -->
+  <section class="about-hero" style="position: relative; background: url('{% static 'theater_app/images/team.jpg' %}') center/cover no-repeat; height: 300px;">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.4);"></div>
+    <div class="container" style="position: relative; height: 100%; display: flex; align-items: center;">
+      <h1 style="color: #fff; font-size: 3rem;">За нас</h1>
+    </div>
+  </section>
+
+  <!-- About Content -->
+  <section class="container" style="padding: 60px 0; max-width: 1000px; margin: 0 auto; color: #333;">
+    <h2 style="font-size: 2rem; margin-bottom: 0.5em;">История</h2>
+    <p style="font-size: 1rem; line-height: 1.6;">
+      Театър „Роял“ е основан през 2002 г. и оттогава насам е дом на българската драматургия и изкуство. Със своите класически и модерни постановки, театрът формира театралната култура в страната.
+    </p>
+
+    <h2 style="font-size: 2rem; margin: 2em 0 0.5em;">Мисия и визия</h2>
+    <p style="font-size: 1rem; line-height: 1.6;">
+      Мисията ни е да провокираме, вдъхновяваме и образоваме чрез сценични изкуства. Визията ни е да се развиваме като водещ културен център, съчетаващ традицията с иновациите.
+    </p>
+
+    <h2 style="font-size: 2rem; margin: 2em 0 0.5em;">Екип</h2>
+    <div style="display: flex; flex-wrap: wrap; gap: 40px; margin-top: 1em;">
+      <div style="flex: 1; min-width: 200px; text-align: center;">
+        <img src="{% static 'theater_app/images/director.jfif' %}" alt="Директор" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover;">
+        <h4 style="margin-top: 0.5em;">Директор</h4>
+        <p style="font-size: 0.9rem;">Иван Иванов</p>
+      </div>
+      <div style="flex: 1; min-width: 200px; text-align: center;">
+        <img src="{% static 'theater_app/images/team_stage_mgr.jfif' %}" alt="Сценичен мениджър" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover;">
+        <h4 style="margin-top: 0.5em;">Сценичен мениджър</h4>
+        <p style="font-size: 0.9rem;">Мария Петрова</p>
+      </div>
+      <div style="flex: 1; min-width: 200px; text-align: center;">
+        <img src="{% static 'theater_app/images/team_artistic2.webp' %}" alt="Художествен ръководител" style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover;">
+        <h4 style="margin-top: 0.5em;">Художествен ръководител</h4>
+        <p style="font-size: 0.9rem;">Петър Георгиев</p>
+      </div>
+    </div>
+
+    <h2 style="font-size: 2rem; margin: 2em 0 0.5em;">Защо да ни посетите</h2>
+    <ul style="font-size: 1rem; line-height: 1.6; padding-left: 1.2em;">
+      <li>Високо професионални постановки от водещи режисьори.</li>
+      <li>Комфортна зала с отлична акустика и обзор.</li>
+      <li>Програма, обхващаща класически и съвременни пиеси.</li>
+      <li>Работа с млади таланти и утвърдени актьори.</li>
+    </ul>
+  </section>
+
+  {% include 'theater_app/footer.html' %}
+</body>
+</html>
+

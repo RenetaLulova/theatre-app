@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head><meta charset="UTF-8"/><title>Предстоящи представления</title></head>
+<body>
+  <h1>Предстоящи представления</h1>
+  <ul>
+  {% for show in shows %}
+    <li>
+      <strong>{{ show.title }}</strong>
+      {% if show.sessions.all %}
+        – Сеанси:
+        {% for sess in show.sessions.all %}
+          {{ sess.date }} в {{ sess.time }}{% if not forloop.last %};{% endif %}
+        {% endfor %}
+      {% endif %}
+      (Зала: {{ show.hall.name }})
+    </li>
+  {% empty %}
+    <li>Все още няма планирани представления.</li>
+  {% endfor %}
+  </ul>
+</body>
+</html>

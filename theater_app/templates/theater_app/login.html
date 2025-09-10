@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Вход</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <style>
+    .login-container { display: flex; gap: 40px; padding: 60px 0; }
+    .login-info { flex: 1; }
+    .login-info h2 { margin-bottom: 20px; }
+    .login-form { flex: 1; background: #fff; padding: 40px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .login-form h2 { margin-bottom: 20px; }
+    .login-form label { display: block; margin-top: 15px; font-weight: 600; }
+    .login-form input { width: 100%; padding: 8px 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    .login-form button { margin-top: 20px; padding: 10px 20px; background: #b1232b; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .login-form .errorlist { color: #b1232b; list-style: none; padding-left: 0; margin: 5px 0 0; }
+    .login-form a.register-link { display: inline-block; margin-top: 15px; color: #333; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container">
+    <div class="login-container">
+      <!-- Ляв панел с инструкции -->
+      <div class="login-info">
+        <h2>Влизане</h2>
+        <p>За да купите билет, трябва да сте регистрирани.</p>
+        <p>Ако още нямате акаунт, можете да се регистрирате оттук:</p>
+          <p><a href="{% url 'register' %}" class="register-link">Регистрация</a></p>
+      </div>
+
+      <!-- Десен панел: формата за вход -->
+      <div class="login-form">
+        <h2>Вход</h2>
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <ul class="errorlist">
+              {% for err in form.non_field_errors %}
+                <li>{{ err }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          <label for="id_username">Потребителско име:</label>
+          {{ form.username }}
+
+          <label for="id_password">Парола:</label>
+          {{ form.password }}
+
+          <button type="submit">Вход</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

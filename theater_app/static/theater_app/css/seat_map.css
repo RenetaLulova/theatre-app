@@ -1,0 +1,90 @@
+
+.booking-container {
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  padding: 40px;
+}
+.seat-map-wrapper {
+  flex: 1;
+  text-align: center;
+}
+.stage-label {
+  margin-bottom: 20px;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+.seat-map    { display:inline-block; }
+.seat-row    { display:flex; align-items:center; margin-bottom:5px; }
+.row-label   { width:20px; margin-right:8px; font-weight:bold; }
+.seat        {
+  width:30px; height:30px;
+  border:1px solid #999;
+  display:flex; align-items:center; justify-content:center;
+  margin-right:4px;
+  user-select:none;
+}
+.seat.available { background:#adebad; cursor:pointer; }
+.seat.occupied  { background:#ccc; cursor:not-allowed; }
+.seat.selected  { background:#4d94ff; }
+
+.summary-panel {
+  width: 300px;
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 6px;
+  background: #fafafa;
+}
+.summary-panel h3 {
+  margin-top: 0;
+  font-size: 1.2em;
+}
+.selected-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+}
+.selected-list li {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+.total-row {
+  font-weight: bold;
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #ccc;
+  padding-top: 10px;
+}
+#pay-button {
+  margin-top: 20px;
+  width: 100%;
+  padding:10px 20px;
+  font-size: 1em;
+  background:#b1232b; 
+  color:#fff;
+  text-decoration:none;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+.session-info {
+      text-align: center;
+      margin: 20px 0;
+      padding: 10px 20px;
+      background: #f0f0f0;
+      border-radius: 4px;
+    }
+.session-info span {
+      display: inline-block;
+      margin: 0 10px;
+      font-weight: 500;
+    }
+
+  /* в края на seat_map.css */
+#reserve-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  color: #666;
+}

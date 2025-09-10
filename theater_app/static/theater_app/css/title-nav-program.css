@@ -1,0 +1,21 @@
+/* програмният хедър да е над таблиците и бял текст */
+.program-header {
+  /* стои над картата на таблицата, защото е преди нея в DOM */
+  /* цветът правим бял */
+  color: #fff !important;
+  /* задължително центриране */
+  text-align: center;
+  /* ако искаш малко разстояние отгоре и отдолу */
+  margin: 1.5rem auto;
+}
+
+/* стрелките и span-а в него също да са бели */
+.program-header span,
+.program-header a {
+  color: #fff !important;
+}
+
+/* hover ефект на стрелките */
+.program-header a:hover {
+  color: #ddd !important;
+}

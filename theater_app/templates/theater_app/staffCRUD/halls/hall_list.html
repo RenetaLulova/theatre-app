@@ -1,0 +1,48 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Списък зали</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0;">
+    <h1>Зали</h1>
+    <a href="{% url 'hall_add' %}" class="btn">Нова зала</a>
+
+    <table style="width:100%; border-collapse:collapse; margin-top:20px;">
+      <thead>
+        <tr>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Име</th>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Брой редове</th>
+          <th style="text-align:left; padding:8px; border-bottom:2px solid #ccc;">Места/ред</th>
+          <th style="padding:8px; border-bottom:2px solid #ccc;"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for hall in halls %}
+          <tr>
+            <td style="padding:8px; border-bottom:1px solid #eee;">{{ hall.name }}</td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">{{ hall.num_rows }}</td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">{{ hall.seats_per_row }}</td>
+            <td style="padding:8px; border-bottom:1px solid #eee;">
+              <a href="{% url 'hall_detail' hall.pk %}" class="btn">Преглед</a>
+              <a href="{% url 'hall_edit' hall.pk %}" class="btn">Редактирай</a>
+              <a href="{% url 'hall_delete' hall.pk %}" class="btn">Изтрий</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4" style="padding:8px;">Няма добавени зали.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

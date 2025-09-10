@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ show.title }} – Детайл</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0;">
+    <h1>{{ show.title }}</h1>
+    <p><strong>Зала:</strong> {{ show.hall.name }}</p></br>
+    <p><strong>Описание:</strong><br>{{ show.description }}</p></br>
+    <p><strong>Тагове:</strong>
+      {% for tag in show.tags.all %}{{ tag.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </p>
+    {% if show.poster %}
+      <div style="margin-top:20px;">
+        <img src="{{ show.poster.url }}" alt="{{ show.title }}" style="max-width:100%; height:auto; image:center">
+      </div>
+    {% endif %}
+
+    <div style="margin-top:30px;">
+      <a href="{% url 'staff_show_edit' show.pk %}" class="btn">Редактирай</a>
+      <a href="{% url 'staff_show_delete' show.pk %}" class="btn">Изтрий</a>
+      <a href="{% url 'staff_show_list' %}" class="btn ">Обратно към списъка</a>
+    </div>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

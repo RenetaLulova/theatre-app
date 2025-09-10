@@ -1,0 +1,106 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Програма {{ month_name }} {{ year }}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'theater_app/css/ticket.css' %}">
+  <link rel="stylesheet" href="{% static 'theater_app/css/title-nav-program.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0">
+    <h2 class="program-header">
+      <span>Програма {{ month_name }} {{ year }}</span>   
+      <a href="{% url 'program' prev_year prev_month %}">&lt;</a>
+      <a href="{% url 'program' next_year next_month %}">&gt;</a>
+    </h2>
+
+    {# Покажи само секция "Предстоящи" ако е бил текущ или следващ месец #}
+    {% if show_upcoming %}
+    <section class="ticket-section">
+      <h3>Предстоящи представления</h3>
+      <div class="table-responsive">
+        <table class="ticket-table">
+          {% comment %} <colgroup>
+            <col style="width:15%">
+            <col style="width:15%">
+            <col style="width:45%">
+            <col style="width:15%">
+            <col style="width:10%">
+          </colgroup> {% endcomment %}
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Час</th>
+              <th>Представление</th>
+              <th>Зала</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sess in upcoming_sessions %}
+            <tr>
+              <td>{{ sess.date|date:"d/m" }}</td>
+              <td>{{ sess.time|time:"H:i" }}</td>
+              <td><a href="{% url 'show_detail' sess.show.pk %}">{{ sess.show.title }}</a></td>
+              <td>{{ sess.show.hall.name }}</td>
+              <td><a class="btn" href="{% url 'book_session' sess.pk %}">Купи билет</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="padding:8px;">Няма предстоящи представления за този месец.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+    {# Покажи само секция "Изминали" ако е бил текущ или минал месец #}
+    {% if show_past %}
+    <section class="ticket-section" style="margin-top:50px;">
+      <h3>Изминали представления</h3>
+      <div class="table-responsive">
+        <table class="ticket-table">
+          {% comment %} <colgroup>
+            <col style="width:15%">
+            <col style="width:15%">
+            <col style="width:45%">
+            <col style="width:15%">
+            <col style="width:10%">
+          </colgroup> {% endcomment %}
+          <thead>
+            <tr>
+              <th>Дата</th>
+              <th>Час</th>
+              <th>Представление</th>
+              <th>Зала</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sess in past_sessions %}
+            <tr>
+              <td>{{ sess.date|date:"d/m" }}</td>
+              <td>{{ sess.time|time:"H:i" }}</td>
+              <td>{{ sess.show.title }}</td>
+              <td>{{ sess.show.hall.name }}</td>
+              <td><span class="btn disabled" aria-disabled="true">Изминало</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" style="padding:8px;">Няма изминали представления за този месец.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    {% endif %}
+
+  </main>
+
+  {% include "theater_app/footer.html" %}
+</body>
+</html>

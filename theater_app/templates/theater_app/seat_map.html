@@ -1,0 +1,222 @@
+
+<!--       try NO +1  
+       {% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Резервация – {{ session.show.title }}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <style>
+    .seat-map    { display:inline-block; margin:20px auto; }
+    .seat-row    { display:flex; align-items:center; margin-bottom:5px; }
+    .row-label   { width:20px; margin-right:8px; font-weight:bold; }
+    .seat        {
+      width:30px; height:30px;
+      border:1px solid #999;
+      display:flex; align-items:center; justify-content:center;
+      margin-right:4px;
+      user-select:none;
+    }
+    .seat.available { background:#adebad; cursor:pointer; }
+    .seat.occupied  { background:#ccc; cursor:not-allowed; }
+    .seat.selected  { background:#4d94ff; }
+    #reserve-btn    { margin-top:15px; padding:10px 20px; }
+  </style>
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <main class="container" style="padding:40px 0; text-align:center;">
+    <h2>Резервация за: {{ session.show.title }}</h2>
+    <p>Дата: {{ session.date }} | Час: {{ session.time }} | Зала: {{ session.show.hall.name }}</p>
+
+    <form method="post" id="seat-form">
+      {% csrf_token %}
+      <div class="seat-map">
+        {% for row_label, seats in layout.items %}
+          <div class="seat-row">
+            <span class="row-label">{{ row_label }}</span>
+            {% for seat in seats %}
+              {% if seat.id in occupied_seat_ids %}
+                <div class="seat occupied"
+                     title="Ред {{ row_label }}, Място {{ seat.number }}"></div>
+              {% else %}
+                <div class="seat available"
+                     data-seat-id="{{ seat.id }}"
+                     title="Ред {{ row_label }}, Място {{ seat.number }}">
+                  {{ seat.number }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <input type="hidden" name="seats" id="selected-seats">
+      <button type="submit" id="reserve-btn">Резервирай избраните места</button>
+    </form>
+  </main>
+
+  {% include "theater_app/footer.html" %}
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const selected = new Set();
+    // Клик върху свободно място
+    document.querySelectorAll('.seat.available').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = el.dataset.seatId;
+        if (selected.has(id)) {
+          selected.delete(id);
+          el.classList.remove('selected');
+        } else {
+          selected.add(id);
+          el.classList.add('selected');
+        }
+      });
+    });
+    // Преди submit, попълваме hidden полето
+    document.getElementById('seat-form').addEventListener('submit', () => {
+      document.getElementById('selected-seats').value = Array.from(selected).join(',');
+    });
+  });
+  </script>
+</body>
+</html>
+ -->
+
+
+ <!--===============================================================================================================================================-->
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <title>Резервация – {{ session.show.title }}</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'theater_app/css/seat_map.css' %}">
+</head>
+<body>
+  {% include "theater_app/header.html" %}
+
+  <!-- БЛОК С ИНФОРМАЦИЯ ЗА СЕСИЯТА -->
+  <div class="session-info">
+    <span><strong>Спектакъл:</strong> {{ session.show.title }}</span>
+    <span><strong>Дата:</strong> {{ session.date|date:"d.m.Y" }}</span>
+    <span><strong>Час:</strong> {{ session.time|time:"H:i" }}</span>
+    <span><strong>Зала:</strong> {{ session.show.hall.name }}</span>
+    <span><strong>Цена:</strong> {{ session.price }} €.</span>
+  </div>
+  
+  <form method="post" id="seat-form" class="booking-container">
+    {% csrf_token %}
+
+    <!-- ЛЯВА КОЛОНА: СЦЕНА + СХЕМА -->
+    <div class="seat-map-wrapper">
+      <div class="stage-label">Сцена</div>
+      <div class="seat-map">
+        {% for row_label, seats in layout.items %}
+          <div class="seat-row">
+            <span class="row-label">{{ row_label }}</span>
+            {% for seat in seats %}
+              {% if seat.id in occupied_seat_ids %}
+                <div class="seat occupied"></div>
+              {% else %}
+                <div class="seat available"
+                     data-seat-id="{{ seat.id }}"
+                     data-seat-label="{{ row_label }}{{ seat.number }}">
+                  {{ seat.number }}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ДЯСНА КОЛОНА: СПИСЪК + СУМА + БУТОН -->
+    <div class="summary-panel">
+      <h3>Избрани места</h3>
+      <ul class="selected-list" id="selected-list">
+        <li class="empty">Няма избрани места</li>
+      </ul>
+      <div class="total-row">
+        <span>Общо:</span>
+        <span id="total-amount">0 €.</span>
+      </div>
+      <button type="submit" id="reserve-btn" disabled>Плати</button>
+    </div>
+
+    <input type="hidden" name="seats" id="selected-seats">
+  </form>
+
+  {% include "theater_app/footer.html" %}
+
+ <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const seatPrice = parseFloat("{{ session.price }}");
+  const selected  = new Set();
+  const listEl    = document.getElementById('selected-list');
+  const totalEl   = document.getElementById('total-amount');
+  const payBtn    = document.getElementById('reserve-btn');
+
+  // Функция за обновяване на списъка и бутона
+  function updateSummary() {
+    listEl.innerHTML = '';
+    if (selected.size === 0) {
+      listEl.innerHTML = '<li class="empty">Няма избрани места</li>';
+      totalEl.textContent = '0 €.';
+      payBtn.disabled = true;
+      return;
+    }
+    let total = 0;
+    selected.forEach(item => {
+      const [id, label] = item.split('|');
+      total += seatPrice;
+      const li = document.createElement('li');
+      li.innerHTML = `<span>${label}</span><span>${seatPrice.toFixed(2)} €.</span>`;
+      listEl.appendChild(li);
+    });
+    totalEl.textContent = total.toFixed(2) + ' €.';
+    payBtn.disabled = false;
+  }
+
+  // Закачаме клик на всяко свободно място
+  document.querySelectorAll('.seat.available').forEach(el => {
+    el.addEventListener('click', () => {
+      const id    = el.dataset.seatId;
+      const label = el.dataset.seatLabel;
+      const key   = `${id}|${label}`;
+      if (selected.has(key)) {
+        selected.delete(key);
+        el.classList.remove('selected');
+      } else {
+        selected.add(key);
+        el.classList.add('selected');
+      }
+      updateSummary();
+    });
+  });
+
+  // Първоначално състояние на бутона и списъка
+  updateSummary();
+
+  // При submit попълваме само ID-тата
+  document.getElementById('seat-form').addEventListener('submit', () => {
+    const ids = Array.from(selected).map(item => item.split('|')[0]);
+    document.getElementById('selected-seats').value = ids.join(',');
+  });
+});
+</script>
+
+</body>
+</html>
+
+
+ <!--============================ В МОMEНТА СЕ ИЗПОЛЗВА SEAT_MAP_TRY ===================================================================================-->
+
+
+

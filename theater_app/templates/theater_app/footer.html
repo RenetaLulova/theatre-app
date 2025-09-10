@@ -1,0 +1,38 @@
+{% load static %}
+<footer class="site-footer">
+        <div class="container footer-container">
+            <div class="footer-col">
+                <h3>Театър Роял</h3>
+                <p>Изживейте магията на театъра на живо в нашето историческо място, където всяко представление създава трайни спомени.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Полезно (Виж още)</h4>
+                <ul>
+                    {% comment %} <li><a href="{% url 'program_current' %}">Програма</a></li> {% endcomment %}
+                    <li><a href="{% url 'gallery' %}">Галерия</a></li>
+                    <li><a href="{% url 'materials' %}">Материална база</a></li>
+                    <li><a href="{% url 'etiquette' %}">Театрален етикет</a></li>
+                </ul>
+            </div>
+            {% comment %} <div class="footer-col">
+                <h4>Администрация ?</h4>
+                <p>(555) 123-4567<br>
+                tickets@royaltheater.com<br>
+                Пон.- Съб. 10:00-20:00 ч.<br>
+                Нед. - 12:00-18:00 ч.
+                </p>
+            </div> {% endcomment %}
+            <div class="footer-col">
+                <h4>Ела на място</h4>
+                <p>
+                Ул. Дякон Игнатий №5,<br>
+                София 1000
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 Royal Theater. All rights reserved. | Privacy Policy | Terms of Service</p>
+        </div>
+    </footer>
+
+    

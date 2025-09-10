@@ -1,0 +1,74 @@
+{% comment %} {% raw %} {% endcomment %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Галерия</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+  <link rel="stylesheet" href="{% static 'theater_app/css/gallery.css' %}">
+</head>
+<body>
+  {% include 'theater_app/header.html' %}
+
+  <!-- Hero Section -->
+  <section class="gallery-hero" style="position: relative; background: url('{% static 'theater_app/images/curtain.jpg' %}') center/cover no-repeat; height: 300px;">
+    <div style="position: absolute; inset: 0; background: rgba(0,0,0,0.4);"></div>
+    <div class="container" style="position: relative; height: 100%; display: flex; align-items: center;">
+      <h1 style="color: #fff; font-size: 3rem;">Галерия</h1>
+    </div>
+  </section>
+
+  <!-- Gallery Grid -->
+  <section class="container" style="padding: 60px 0; max-width: 1200px; margin: 0 auto;">
+    <div class="gallery-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+      {% for image in gallery_images %}
+      <div class="gallery-item" style="overflow: hidden; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer;">
+        <img src="{{ image.url }}" alt="{{ image.alt }}" data-full="{{ image.url }}" style="width: 100%; height: 200px; object-fit: cover; transition: transform 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Lightbox Overlay -->
+  <div id="lightbox-overlay">
+    <div id="lightbox-content">
+      <span id="lightbox-close">&times;</span>
+      <img src="" alt="">
+    </div>
+  </div>
+
+  {% include 'theater_app/footer.html' %}
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const overlay = document.getElementById('lightbox-overlay');
+      const overlayImg = overlay.querySelector('img');
+      const closeBtn = document.getElementById('lightbox-close');
+
+      document.querySelectorAll('.gallery-grid .gallery-item img').forEach(img => {
+        img.addEventListener('click', () => {
+          overlay.classList.add('active');
+          overlayImg.src = img.dataset.full;
+          overlayImg.alt = img.alt;
+        });
+      });
+
+      closeBtn.addEventListener('click', () => {
+        overlay.classList.remove('active');
+        overlayImg.src = '';
+      });
+
+      // Close when clicking outside the image
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) {
+          overlay.classList.remove('active');
+          overlayImg.src = '';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+{% comment %} {% endraw %} {% endcomment %}

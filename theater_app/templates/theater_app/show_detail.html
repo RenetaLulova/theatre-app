@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>{{ show.title }} – Детайл</title>
+  <link rel="stylesheet" href="{% static 'theater_app/css/styles.css' %}">
+</head>
+<body>
+  
+   {% include "theater_app/header.html" %}
+  
+
+  <main class="container" style="padding:40px 0">
+    <div class="row" style="display:flex; gap:40px; align-items:flex-start;">
+      <!-- Ляв панел: изображение и описание -->
+      <div style="flex:2;">
+        {% if show.poster %}
+          <img src="{{ show.poster.url }}" alt="{{ show.title }}"
+               style="width:100%; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.1);">
+        {% endif %}
+        <h2 style="margin-top:20px">{{ show.title }}</h2>
+        <p>{{ show.description }}</p>
+      </div>
+      <!-- Десен панел: тагове и сесии -->
+      <div style="flex:1;">
+        <div class="card" style="padding:20px; margin-bottom:20px;">
+          <h3>Тагове</h3>
+          {% if show.tags.all %}
+            <ul style="list-style:none; padding:0;">
+              {% for tag in show.tags.all %}
+                <li style="margin-bottom:8px;">• {{ tag.name }}</li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p>Няма тагове.</p>
+          {% endif %}
+        </div>
+        <div class="card" style="padding:20px;">
+          <h2>Предстоящи сесии 
+            {% comment %} (<a href="{% url 'program_current' %}">Програма</a>) {% endcomment %}
+          </h2>
+          {% comment %} {% if sessions %} {% endcomment %}
+          <h3>/ {{show.hall}} /</h3>
+            <ul class="session-list">
+            {% for sess in upcoming_sessions %}
+              <li class="session-item">
+                <!-- Обединяваме датата, часа и залата в един ред -->
+                <span class="session-info">
+                  {% comment %} <a href="{% url 'book_session' sess.pk %}" > {% endcomment %}
+                  {{ sess.formatted_date }} в {{ sess.time|time:"H:i" }}
+                {% comment %} </a> {% endcomment %}
+                </span>
+                <a href="{% url 'book_session' sess.pk %}" class="btn">Купи билет</a>
+              </li>
+            {% empty %}
+              <li>Все още няма сеанси.</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  {% include "theater_app/footer.html" %}
